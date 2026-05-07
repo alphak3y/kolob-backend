@@ -2,6 +2,7 @@ import * as React from "react";
 import { ClipboardCheck, Play, Plus, ScanBarcode } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,21 +19,27 @@ export default function StockCountsPage() {
     <>
       <Topbar title="Stock Counts" subtitle="Cycle counts across outlets" />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Accuracy"
-          title="Counts you can trust"
-          description="Schedule recurring cycle counts by category, outlet, or bin. Variances queue up as adjustments — synced back to Lightspeed once write-back is on."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <ScanBarcode className="size-3.5" /> Pair scanner
-              </Button>
-              <Button variant="primary" size="sm">
-                <Plus className="size-3.5" /> New count
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="stock-counts"
+          collapsedLabel="Counts you can trust"
+          collapsedHint={`${counts.length} counts · 1 in progress · 1 scheduled`}
+        >
+          <PageHeader
+            eyebrow="Accuracy"
+            title="Counts you can trust"
+            description="Schedule recurring cycle counts by category, outlet, or bin. Variances queue up as adjustments — synced back to Lightspeed once write-back is on."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <ScanBarcode className="size-3.5" /> Pair scanner
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Plus className="size-3.5" /> New count
+                </Button>
+              </>
+            }
+          />
+        </CollapsibleOverview>
 
         <div className="space-y-3">
           {counts.map((c) => (

@@ -2,6 +2,7 @@ import * as React from "react";
 import { ArrowLeftRight, ArrowRight, Plus } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -43,16 +44,22 @@ export default function TransfersPage() {
     <>
       <Topbar title="Transfers" subtitle="Stock orders between outlets" />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Stock orders"
-          title="Move stock without losing the trail"
-          description="Generate transfers from low-stock signals at one outlet against surplus at another. Mirrors Lightspeed stock orders, plus Kolob's velocity-aware suggestions."
-          actions={
-            <Button variant="primary" size="sm">
-              <Plus className="size-3.5" /> New transfer
-            </Button>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="transfers"
+          collapsedLabel="Move stock without losing the trail"
+          collapsedHint={`${transfers.length} transfers · 1 in transit · 1 received`}
+        >
+          <PageHeader
+            eyebrow="Stock orders"
+            title="Move stock without losing the trail"
+            description="Generate transfers from low-stock signals at one outlet against surplus at another. Mirrors Lightspeed stock orders, plus Kolob's velocity-aware suggestions."
+            actions={
+              <Button variant="primary" size="sm">
+                <Plus className="size-3.5" /> New transfer
+              </Button>
+            }
+          />
+        </CollapsibleOverview>
 
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {transfers.map((t) => (

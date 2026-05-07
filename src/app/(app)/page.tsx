@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +26,12 @@ import { Sparkline } from "@/components/dashboard/sparkline";
 import {
   activity,
   catalog,
+  mechanics,
   purchaseOrders,
   receivingQueue,
+  teamPosts,
   vendors,
+  workshopTickets,
 } from "@/lib/fixtures/data";
 import { formatCurrency, formatNumber, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -46,38 +50,44 @@ export default function DashboardPage() {
         subtitle="Zion Cyclery · Springdale, UT — Thursday, May 7"
       />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Command Center"
-          title={
-            <>
-              Today&apos;s <em className="font-display italic text-lavender-600">orbit</em> across your shop
-            </>
-          }
-          description="Purchasing, receiving, and inventory in one frame. Everything below is live across your three locations and synced with Lightspeed every 15 minutes."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <RefreshCcw className="size-3.5" /> Sync now
-              </Button>
-              <Button variant="primary" size="sm">
-                <Sparkles className="size-3.5" /> Brief me
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="dashboard"
+          collapsedLabel="Today's orbit across your shop"
+          collapsedHint={`${formatCurrency(openValue)} open · ${arrivingThisWeek} arriving · ${overdue.length} overdue`}
+        >
+          <PageHeader
+            eyebrow="Command Center"
+            title={
+              <>
+                Today&apos;s <em className="font-display italic text-lavender-600">orbit</em> across your shop
+              </>
+            }
+            description="Purchasing, receiving, and inventory in one frame. Everything below is live across your three locations and synced with Lightspeed every 15 minutes."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <RefreshCcw className="size-3.5" /> Sync now
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Sparkles className="size-3.5" /> Brief me
+                </Button>
+              </>
+            }
+          />
 
-        {/* Orbit hero */}
-        <OrbitMetrics
-          centerLabel="Open PO Value"
-          centerValue={formatCurrency(openValue)}
-          centerHint={`across ${openPOs.length} active orders`}
-          satellites={[
-            { label: "Arriving this week", value: String(arrivingThisWeek), delta: 14.2, hint: "vs last week" },
-            { label: "Low-stock SKUs", value: String(lowStock.length), delta: -8.0, hint: "below reorder point" },
-            { label: "Overdue POs", value: String(overdue.length), delta: 0, hint: "needs follow-up" },
-            { label: "Sell-through 7d", value: "62%", delta: 4.1, hint: "MTD vs LMTD" },
-          ]}
-        />
+          {/* Orbit hero */}
+          <OrbitMetrics
+            centerLabel="Open PO Value"
+            centerValue={formatCurrency(openValue)}
+            centerHint={`across ${openPOs.length} active orders`}
+            satellites={[
+              { label: "Arriving this week", value: String(arrivingThisWeek), delta: 14.2, hint: "vs last week" },
+              { label: "Low-stock SKUs", value: String(lowStock.length), delta: -8.0, hint: "below reorder point" },
+              { label: "Overdue POs", value: String(overdue.length), delta: 0, hint: "needs follow-up" },
+              { label: "Sell-through 7d", value: "62%", delta: 4.1, hint: "MTD vs LMTD" },
+            ]}
+          />
+        </CollapsibleOverview>
 
         {/* Row: today's plan + integrations */}
         <div className="mt-8 grid grid-cols-12 gap-6">
@@ -308,6 +318,120 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Workshop + Team Board row */}
+        <div className="mt-6 grid grid-cols-12 gap-6">
+          <Card className="col-span-12 xl:col-span-7 overflow-hidden">
+            <CardHeader className="flex-row items-start justify-between">
+              <div>
+                <CardTitle>Workshop · today</CardTitle>
+                <CardDescription>
+                  Service tickets across the bench, including shop-fleet repairs.
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/workshop">
+                  Open board <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="mb-4 grid grid-cols-3 divide-x divide-[var(--color-border)] text-center">
+                <WorkshopStat
+                  label="ASAP"
+                  value={String(workshopTickets.filter(t => t.priority === 'asap' && t.status !== 'done').length)}
+                  tone="danger"
+                />
+                <WorkshopStat
+                  label="On bench"
+                  value={String(workshopTickets.filter(t => t.status === 'working').length)}
+                  tone="lavender"
+                />
+                <WorkshopStat
+                  label="Done today"
+                  value={String(workshopTickets.filter(t => t.status === 'done').length)}
+                  tone="success"
+                />
+              </div>
+              <ul className="divide-y divide-[var(--color-border)]">
+                {workshopTickets
+                  .filter(t => t.status !== 'done')
+                  .sort((a, b) => {
+                    const order = { asap: 0, urgent: 1, normal: 2 } as const;
+                    return order[a.priority] - order[b.priority];
+                  })
+                  .slice(0, 4)
+                  .map((t) => {
+                    const m = mechanics.find(x => x.id === t.mechanicId);
+                    return (
+                      <li key={t.id} className="flex items-center gap-3 py-2.5 first:pt-0">
+                        <span
+                          className={cn(
+                            "size-1.5 shrink-0 rounded-full",
+                            t.priority === 'asap' ? 'bg-danger-500'
+                              : t.priority === 'urgent' ? 'bg-warning-500'
+                              : 'bg-lavender-400'
+                          )}
+                        />
+                        <span className="font-mono text-[11px] text-lavender-700 shrink-0">
+                          {t.ticketNumber}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-sm text-ink-800">
+                          {t.issue}
+                        </span>
+                        <span className="hidden md:inline truncate max-w-[140px] text-[11px] text-ink-400">
+                          {t.bike.name}
+                        </span>
+                        {m ? (
+                          <span className="grid size-6 place-items-center rounded-full bg-lavender-100 text-[10px] font-semibold text-lavender-700">
+                            {m.initials}
+                          </span>
+                        ) : (
+                          <Badge variant="warning" className="text-[10px]">Unassigned</Badge>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="col-span-12 xl:col-span-5">
+            <CardHeader className="flex-row items-start justify-between">
+              <div>
+                <CardTitle>Team board</CardTitle>
+                <CardDescription>
+                  {teamPosts.length} new shop-floor ideas this week.
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/team-board">
+                  Open <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <ul className="space-y-3">
+                {[...teamPosts]
+                  .sort((a, b) => b.upvotes - a.upvotes)
+                  .slice(0, 3)
+                  .map((p) => (
+                    <li key={p.id} className="flex items-start gap-3">
+                      <div className="grid size-8 shrink-0 place-items-center rounded-md border border-[var(--color-border)] bg-[color:var(--color-card-strong)] text-xs font-semibold tabular-nums text-lavender-700">
+                        {p.upvotes}
+                      </div>
+                      <div className="min-w-0 flex-1 leading-snug">
+                        <p className="line-clamp-2 text-sm text-ink-800">{p.body}</p>
+                        <div className="mt-0.5 text-[11px] text-ink-400">
+                          {p.anonymous ? 'Anonymous' : p.author.name} · {formatRelative(p.createdAt)}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
         <div className="mt-12 mb-2 flex items-center justify-center gap-2 text-xs text-ink-300">
           <CircleDot className="size-3 text-lavender-400" />
           Kolob v0.1 — Phase A preview, fixtures only
@@ -338,7 +462,7 @@ function PlanRow({
   } as const;
   return (
     <li className="flex items-center gap-4 py-3 first:pt-1 last:pb-1">
-      <div className="grid size-9 place-items-center rounded-[var(--radius-md)] bg-white shadow-sm border border-[var(--color-border)]">
+      <div className="grid size-9 place-items-center rounded-[var(--radius-md)] bg-[color:var(--color-card-strong)] shadow-sm border border-[var(--color-border)]">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
@@ -387,6 +511,30 @@ function SyncRow({
       </div>
       <div className="text-sm tabular-nums text-ink-700">
         {formatNumber(count)}
+      </div>
+    </div>
+  );
+}
+
+function WorkshopStat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: "danger" | "lavender" | "success";
+}) {
+  const cls = {
+    danger: "text-danger-700",
+    lavender: "text-lavender-600",
+    success: "text-success-700",
+  }[tone];
+  return (
+    <div className="px-2">
+      <div className={cn("font-display text-2xl tabular-nums", cls)}>{value}</div>
+      <div className="text-[11px] uppercase tracking-[0.12em] text-ink-400">
+        {label}
       </div>
     </div>
   );

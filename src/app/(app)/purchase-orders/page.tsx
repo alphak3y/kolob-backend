@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   ArrowDownToLine,
   CalendarRange,
@@ -27,7 +28,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { POStatusBadge } from "@/components/status/po-status-badge";
+import { POListRow } from "@/components/po/po-list-row";
 import { locations, purchaseOrders, vendors } from "@/lib/fixtures/data";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -47,29 +50,35 @@ export default function PurchaseOrdersPage() {
         subtitle={`${purchaseOrders.length} orders · ${formatCurrency(totalOpen)} open`}
       />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Purchasing"
-          title="Every order, in one rhythm"
-          description="Draft, send, partial-receive, and close — including consignment lines and Lightspeed-synced supply pricing."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <ArrowDownToLine className="size-3.5" /> Import CSV
-              </Button>
-              <Button variant="primary" size="sm">
-                <Plus className="size-3.5" /> New PO
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="po-list"
+          collapsedLabel="Every order, in one rhythm"
+          collapsedHint={`${formatCurrency(totalOpen)} open · ${overdueCount} overdue · ${partialCount} partial · ${draftCount} drafts`}
+        >
+          <PageHeader
+            eyebrow="Purchasing"
+            title="Every order, in one rhythm"
+            description="Draft, send, partial-receive, and close — including consignment lines and Lightspeed-synced supply pricing."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <ArrowDownToLine className="size-3.5" /> Import CSV
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Plus className="size-3.5" /> New PO
+                </Button>
+              </>
+            }
+          />
 
-        {/* KPI strip */}
-        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <KpiTile label="Open value" value={formatCurrency(totalOpen)} hint="across active POs" />
-          <KpiTile label="Overdue" value={String(overdueCount)} hint="needs vendor follow-up" tone={overdueCount ? "danger" : "neutral"} />
-          <KpiTile label="Partial receives" value={String(partialCount)} hint="awaiting completion" tone="warning" />
-          <KpiTile label="Drafts" value={String(draftCount)} hint="not yet sent" />
-        </div>
+          {/* KPI strip */}
+          <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <KpiTile label="Open value" value={formatCurrency(totalOpen)} hint="across active POs" />
+            <KpiTile label="Overdue" value={String(overdueCount)} hint="needs vendor follow-up" tone={overdueCount ? "danger" : "neutral"} />
+            <KpiTile label="Partial receives" value={String(partialCount)} hint="awaiting completion" tone="warning" />
+            <KpiTile label="Drafts" value={String(draftCount)} hint="not yet sent" />
+          </div>
+        </CollapsibleOverview>
 
         <Card>
           <div className="flex flex-wrap items-center gap-3 border-b border-[var(--color-border)] px-4 py-3">
@@ -111,6 +120,7 @@ export default function PurchaseOrdersPage() {
                   <TableHead className="text-right">Total</TableHead>
                   <TableHead>Expected</TableHead>
                   <TableHead className="w-24">Buyer</TableHead>
+                  <TableHead className="w-8"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -121,7 +131,7 @@ export default function PurchaseOrdersPage() {
                   const receivedQty = po.lines.reduce((s, l) => s + l.receivedQty, 0);
                   const fillPct = expectedQty ? Math.round((receivedQty / expectedQty) * 100) : 0;
                   return (
-                    <TableRow key={po.id} className="cursor-pointer">
+                    <POListRow id={po.id} key={po.id} className="group">
                       <TableCell>
                         <Link
                           href={`/purchase-orders/${po.id}`}
@@ -171,7 +181,7 @@ export default function PurchaseOrdersPage() {
                           >
                             {fillPct}%
                           </span>
-                          <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-ink-100 md:inline-block">
+                          <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-lavender-500/25 ring-1 ring-inset ring-lavender-500/20 md:inline-block">
                             <span
                               className={cn(
                                 "block h-full rounded-full",
@@ -197,7 +207,10 @@ export default function PurchaseOrdersPage() {
                           </span>
                         </div>
                       </TableCell>
-                    </TableRow>
+                      <TableCell className="w-8 text-right">
+                        <ChevronRight className="ml-auto size-4 text-ink-300 transition-all group-hover:translate-x-0.5 group-hover:text-lavender-500" />
+                      </TableCell>
+                    </POListRow>
                   );
                 })}
               </TableBody>
@@ -229,12 +242,12 @@ function KpiTile({
 }) {
   const accent =
     tone === "danger"
-      ? "from-danger-500/15 to-transparent border-danger-500/20"
+      ? "from-danger-500/30 via-danger-500/10 to-danger-500/[0.04] border-danger-500/45"
       : tone === "warning"
-      ? "from-warning-500/15 to-transparent border-warning-500/20"
-      : "from-lavender-100/50 to-transparent border-[var(--color-border)]";
+      ? "from-warning-500/30 via-warning-500/10 to-warning-500/[0.04] border-warning-500/45"
+      : "from-lavender-500/15 via-lavender-500/6 to-lavender-500/[0.02] border-lavender-500/25";
   return (
-    <div className={cn("rounded-[var(--radius-lg)] border bg-gradient-to-br p-4", accent)}>
+    <div className={cn("rounded-[var(--radius-lg)] border bg-[color:var(--color-card)] bg-gradient-to-br p-4", accent)}>
       <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-400">
         {label}
       </div>

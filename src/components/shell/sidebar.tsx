@@ -17,6 +17,8 @@ import {
   ClipboardCheck,
   Truck,
   BarChart3,
+  Hammer,
+  MessageSquareText,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Constellation } from "@/components/brand/constellation";
@@ -31,6 +33,7 @@ interface NavItem {
 
 const PRIMARY: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/workshop", label: "Workshop", icon: Hammer, badge: "9" },
   { href: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList, badge: "12" },
   { href: "/receiving", label: "Receiving", icon: PackageOpen, badge: "3" },
   { href: "/transfers", label: "Transfers", icon: ArrowLeftRight },
@@ -43,6 +46,7 @@ const SECONDARY: NavItem[] = [
   { href: "/outlets", label: "Outlets", icon: Building2 },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/integrations", label: "Integrations", icon: Plug, badge: "Lightspeed" },
+  { href: "/team-board", label: "Team Board", icon: MessageSquareText },
   { href: "/team", label: "Team", icon: Users },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -53,7 +57,7 @@ export function Sidebar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-[var(--color-border)] bg-white/60 backdrop-blur-xl">
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-[var(--color-border)] bg-[color:var(--color-elevated)] backdrop-blur-xl">
       {/* Brand zone */}
       <div className="relative overflow-hidden px-5 pt-5 pb-4 text-lavender-500">
         <Constellation className="opacity-50 text-lavender-400" density={18} />
@@ -68,7 +72,7 @@ export function Sidebar() {
       {/* Org switcher */}
       <button
         className={cn(
-          "mx-3 mb-3 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 py-2 text-left",
+          "mx-3 mb-3 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[color:var(--color-card-strong)] px-3 py-2 text-left",
           "transition-colors hover:border-lavender-200 hover:bg-lavender-50/60"
         )}
       >
@@ -98,7 +102,7 @@ export function Sidebar() {
       {/* Footer */}
       <div className="border-t border-[var(--color-border)] p-3">
         <div className="flex items-center gap-3 rounded-[var(--radius-md)] bg-gradient-to-br from-lavender-50 to-periwinkle-100/60 p-3">
-          <div className="grid size-8 place-items-center rounded-md bg-white shadow-sm">
+          <div className="grid size-8 place-items-center rounded-md bg-[color:var(--color-card-strong)] shadow-sm">
             <LogoMark size={20} />
           </div>
           <div className="min-w-0 flex-1 leading-tight">
@@ -153,8 +157,8 @@ function NavSection({
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
                     a
-                      ? "bg-white/90 text-lavender-700 shadow-sm"
-                      : "bg-ink-100 text-ink-500 group-hover:bg-white"
+                      ? "bg-[color:var(--color-card-strong)] text-lavender-700 shadow-sm"
+                      : "bg-ink-100 text-ink-500 group-hover:bg-[color:var(--color-card-strong)]"
                   )}
                 >
                   {badge}

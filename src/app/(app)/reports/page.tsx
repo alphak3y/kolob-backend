@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,21 +28,27 @@ export default function ReportsPage() {
     <>
       <Topbar title="Reports" subtitle="Insights across purchasing & inventory" />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Insights"
-          title="The numbers behind your week"
-          description="Reports run on top of Lightspeed sales (read) and Kolob's PO + receive history. Schedule any of these to land in your inbox."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <CalendarRange className="size-3.5" /> Last 30 days
-              </Button>
-              <Button variant="primary" size="sm">
-                <Download className="size-3.5" /> Export
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="reports"
+          collapsedLabel="The numbers behind your week"
+          collapsedHint={`${reports.length} reports · 4 live · 2 in Phase 2`}
+        >
+          <PageHeader
+            eyebrow="Insights"
+            title="The numbers behind your week"
+            description="Reports run on top of Lightspeed sales (read) and Kolob's PO + receive history. Schedule any of these to land in your inbox."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <CalendarRange className="size-3.5" /> Last 30 days
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Download className="size-3.5" /> Export
+                </Button>
+              </>
+            }
+          />
+        </CollapsibleOverview>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {reports.map((r) => {

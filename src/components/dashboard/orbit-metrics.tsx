@@ -60,16 +60,16 @@ export function OrbitMetrics({
           className="relative grid place-items-center"
         >
           <div className="absolute inset-0 -m-6 rounded-full bg-lavender-400/30 blur-2xl" />
-          <div className="relative grid h-44 w-44 place-items-center rounded-full bg-gradient-to-br from-lavender-300/30 via-lavender-500/40 to-ink-900 shadow-[0_0_60px_-10px_rgba(157,123,255,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-sm">
-            <div className="grid h-32 w-32 place-items-center rounded-full bg-gradient-to-br from-white/10 to-transparent border border-white/20 text-center">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-lavender-100/80">
+          <div className="relative grid h-56 w-56 place-items-center rounded-full bg-gradient-to-br from-lavender-300/30 via-lavender-500/40 to-[#0F0E2A] shadow-[0_0_60px_-10px_rgba(157,123,255,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-sm">
+            <div className="grid h-44 w-44 place-items-center rounded-full bg-gradient-to-br from-white/10 to-transparent border border-white/20 text-center px-4">
+              <div className="w-full">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-[#E8E0FF]/80">
                   {centerLabel}
                 </div>
-                <div className="mt-1 font-display text-[2.4rem] leading-none text-white">
+                <div className="mt-1 font-display text-[1.85rem] leading-none tracking-tight tabular-nums text-white">
                   {centerValue}
                 </div>
-                <div className="mt-1.5 text-[11px] text-lavender-100/60">
+                <div className="mt-1.5 text-[11px] text-[#E8E0FF]/60 text-balance">
                   {centerHint}
                 </div>
               </div>
@@ -107,10 +107,10 @@ function SatelliteTile({ label, value, delta, hint }: OrbitMetric) {
   return (
     <div className="group relative w-[200px] rounded-[var(--radius-lg)] border border-white/10 bg-white/[0.06] p-3 backdrop-blur-md transition-colors hover:border-white/20 hover:bg-white/10">
       <div className="flex items-center justify-between">
-        <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-lavender-100/70">
+        <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#E8E0FF]/70">
           {label}
         </div>
-        <ArrowUpRight className="size-3 text-lavender-100/40 transition-colors group-hover:text-lavender-100" />
+        <ArrowUpRight className="size-3 text-[#E8E0FF]/40 transition-colors group-hover:text-[#E8E0FF]" />
       </div>
       <div className="mt-2 font-display text-[1.6rem] leading-none text-white">
         {value}
@@ -132,7 +132,7 @@ function SatelliteTile({ label, value, delta, hint }: OrbitMetric) {
           {positive ? "+" : ""}
           {delta.toFixed(1)}%
         </span>
-        <span className="truncate text-lavender-100/60">{hint}</span>
+        <span className="truncate text-[#E8E0FF]/60">{hint}</span>
       </div>
     </div>
   );

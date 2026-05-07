@@ -23,7 +23,7 @@ export const Progress = React.forwardRef<
     <ProgressPrimitive.Root
       ref={ref}
       className={cn(
-        "relative h-1.5 w-full overflow-hidden rounded-full bg-ink-100",
+        "relative h-1.5 w-full overflow-hidden rounded-full bg-lavender-500/25 ring-1 ring-inset ring-lavender-500/20",
         className
       )}
       {...props}

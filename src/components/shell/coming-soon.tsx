@@ -17,7 +17,7 @@ export function ComingSoon({
 }) {
   return (
     <Card className="overflow-hidden">
-      <div className="relative grid grid-cols-12 gap-6 bg-gradient-to-br from-lavender-50 via-white to-periwinkle-100/30 p-8">
+      <div className="relative grid grid-cols-12 gap-6 bg-gradient-to-br from-lavender-50 via-transparent to-periwinkle-100 p-8">
         <div className="pointer-events-none absolute inset-0 text-lavender-300/40">
           <Constellation density={20} />
         </div>
@@ -41,7 +41,7 @@ export function ComingSoon({
           </ul>
         </div>
         <div className="col-span-12 lg:col-span-5 relative">
-          <CardContent className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-white/80 p-5 backdrop-blur">
+          <CardContent className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[color:var(--color-card)] p-5 backdrop-blur">
             <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-400">
               What you'll see here
             </div>
@@ -65,8 +65,8 @@ function SkelRow({ w }: { w: [number, number] }) {
     <div className="flex items-center gap-3">
       <div className="size-7 rounded-md bg-gradient-to-br from-lavender-100 to-periwinkle-200" />
       <div className="flex-1 space-y-1.5">
-        <div className="h-2 rounded-full bg-ink-100" style={{ width: `${w[0]}%` }} />
-        <div className="h-2 rounded-full bg-ink-100/60" style={{ width: `${w[1]}%` }} />
+        <div className="h-2 rounded-full bg-lavender-200" style={{ width: `${w[0]}%` }} />
+        <div className="h-2 rounded-full bg-lavender-200/60" style={{ width: `${w[1]}%` }} />
       </div>
     </div>
   );

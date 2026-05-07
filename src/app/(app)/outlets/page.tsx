@@ -2,6 +2,7 @@ import * as React from "react";
 import { Building2, MapPin, Plus } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,16 +14,22 @@ export default function OutletsPage() {
     <>
       <Topbar title="Outlets" subtitle="Lightspeed shops mapped to Kolob locations" />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Network"
-          title="Where your shop lives"
-          description="Each Lightspeed outlet maps to a Kolob location with its own bins, on-hand counts, and PO routing."
-          actions={
-            <Button variant="primary" size="sm">
-              <Plus className="size-3.5" /> Add outlet
-            </Button>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="outlets"
+          collapsedLabel="Where your shop lives"
+          collapsedHint={`${locations.length} outlets`}
+        >
+          <PageHeader
+            eyebrow="Network"
+            title="Where your shop lives"
+            description="Each Lightspeed outlet maps to a Kolob location with its own bins, on-hand counts, and PO routing."
+            actions={
+              <Button variant="primary" size="sm">
+                <Plus className="size-3.5" /> Add outlet
+              </Button>
+            }
+          />
+        </CollapsibleOverview>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {locations.map((l, i) => {
             const inv = catalog.reduce((s, p) => s + p.unitCostCents * p.onHand, 0) / locations.length;

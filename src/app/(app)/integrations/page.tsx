@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -50,21 +51,27 @@ export default function IntegrationsPage() {
         subtitle="Lightspeed X-Series · connected"
       />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Connections"
-          title="Lightspeed lives in Kolob's orbit"
-          description="Kolob runs as a polished alternative interface to Lightspeed. Your X-Series account stays the system of record for retail; Kolob takes over purchasing, receiving, and inventory orchestration."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <RefreshCcw className="size-3.5" /> Sync now
-              </Button>
-              <Button variant="primary" size="sm">
-                <Sparkles className="size-3.5" /> Run health check
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="integrations"
+          collapsedLabel="Lightspeed lives in Kolob's orbit"
+          collapsedHint="Lightspeed X-Series · connected · 6 of 9 entities live"
+        >
+          <PageHeader
+            eyebrow="Connections"
+            title="Lightspeed lives in Kolob's orbit"
+            description="Kolob runs as a polished alternative interface to Lightspeed. Your X-Series account stays the system of record for retail; Kolob takes over purchasing, receiving, and inventory orchestration."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <RefreshCcw className="size-3.5" /> Sync now
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Sparkles className="size-3.5" /> Run health check
+                </Button>
+              </>
+            }
+          />
+        </CollapsibleOverview>
 
         {/* Hero connection card */}
         <Card className="relative mb-6 overflow-hidden p-0">
@@ -80,13 +87,13 @@ export default function IntegrationsPage() {
                 <KolobOrb />
               </div>
               <div className="ml-2 max-w-md">
-                <div className="text-[11px] uppercase tracking-[0.18em] text-lavender-100/80">
+                <div className="text-[11px] uppercase tracking-[0.18em] text-[#E8E0FF]/80">
                   Connected account
                 </div>
                 <div className="mt-1 font-display text-2xl text-white">
                   Zion Cyclery · X-Series
                 </div>
-                <div className="mt-1 text-sm text-lavender-100/80">
+                <div className="mt-1 text-sm text-[#E8E0FF]/80">
                   3 outlets · OAuth scopes minimal · token rotates automatically
                 </div>
               </div>
@@ -94,7 +101,7 @@ export default function IntegrationsPage() {
                 <Badge variant="success">
                   <CheckCircle2 className="size-2.5" /> Healthy
                 </Badge>
-                <div className="text-[11px] text-lavender-100/70">
+                <div className="text-[11px] text-[#E8E0FF]/70">
                   Last full sync · 6 min ago
                 </div>
               </div>
@@ -272,7 +279,7 @@ function SOTRow({ entity, who, detail }: { entity: string; who: string; detail: 
       ? "solid" as const
       : "neutral" as const;
   return (
-    <li className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-3 md:flex-row md:items-center">
+    <li className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[color:var(--color-card-strong)] p-3 md:flex-row md:items-center">
       <div className="md:w-44">
         <div className="text-sm font-medium text-ink-800">{entity}</div>
         <Badge variant={tone} className="mt-1">
@@ -326,7 +333,7 @@ function LightspeedMark() {
 
 function KolobOrb() {
   return (
-    <div className="relative grid size-14 place-items-center rounded-full bg-gradient-to-br from-lavender-300 to-ink-900 shadow-[0_10px_30px_-10px_rgba(157,123,255,0.6)]">
+    <div className="relative grid size-14 place-items-center rounded-full bg-gradient-to-br from-lavender-300 to-[#0F0E2A] shadow-[0_10px_30px_-10px_rgba(157,123,255,0.6)]">
       <div className="size-7 rounded-full bg-gradient-to-br from-white/30 to-transparent border border-white/40" />
     </div>
   );

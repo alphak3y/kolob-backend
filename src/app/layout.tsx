@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Instrument_Serif, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeScript } from "@/components/theme/theme-script";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -36,9 +37,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${inter.variable} ${instrumentSerif.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-twilight">{children}</body>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="bg-twilight">{children}</body>
     </html>
   );
 }

@@ -11,7 +11,7 @@ const buttonVariants = cva(
         primary:
           "bg-lavender-500 text-white hover:bg-lavender-600 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_8px_24px_-12px_rgba(157,123,255,0.7)]",
         secondary:
-          "bg-white text-ink-800 border border-[var(--color-border)] hover:bg-surface-2 hover:border-ink-200",
+          "bg-[color:var(--color-card-strong)] text-ink-800 border border-[var(--color-border)] hover:bg-surface-2 hover:border-ink-200",
         ghost:
           "text-ink-700 hover:bg-ink-100/70 hover:text-ink-900",
         outline:

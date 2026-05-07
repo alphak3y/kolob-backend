@@ -2,6 +2,7 @@ import * as React from "react";
 import { Plus } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,16 +20,22 @@ export default function TeamPage() {
     <>
       <Topbar title="Team" subtitle={`${team.length} members across 3 outlets`} />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Workspace"
-          title="Who's on the floor"
-          description="Roles map to permissions. Assign outlets so receiving and counts route to the right person."
-          actions={
-            <Button variant="primary" size="sm">
-              <Plus className="size-3.5" /> Invite member
-            </Button>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="team"
+          collapsedLabel="Who's on the floor"
+          collapsedHint={`${team.length} members across 3 outlets`}
+        >
+          <PageHeader
+            eyebrow="Workspace"
+            title="Who's on the floor"
+            description="Roles map to permissions. Assign outlets so receiving and counts route to the right person."
+            actions={
+              <Button variant="primary" size="sm">
+                <Plus className="size-3.5" /> Invite member
+              </Button>
+            }
+          />
+        </CollapsibleOverview>
         <Card className="overflow-hidden">
           <ul className="divide-y divide-[var(--color-border)]">
             {team.map((m) => (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Mail, Phone, Plus, Truck } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,16 +16,22 @@ export default function SuppliersPage() {
     <>
       <Topbar title="Suppliers" subtitle={`${vendors.length} vendors · 6 with active POs`} />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Network"
-          title="Your supplier orbit"
-          description="Lead times, fill rates, supply pricing, and rep contacts — pulled from Lightspeed and enriched with Kolob's PO history."
-          actions={
-            <Button variant="primary" size="sm">
-              <Plus className="size-3.5" /> New supplier
-            </Button>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="suppliers"
+          collapsedLabel="Your supplier orbit"
+          collapsedHint={`${vendors.length} vendors · 6 with active POs`}
+        >
+          <PageHeader
+            eyebrow="Network"
+            title="Your supplier orbit"
+            description="Lead times, fill rates, supply pricing, and rep contacts — pulled from Lightspeed and enriched with Kolob's PO history."
+            actions={
+              <Button variant="primary" size="sm">
+                <Plus className="size-3.5" /> New supplier
+              </Button>
+            }
+          />
+        </CollapsibleOverview>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {vendors.map((v, i) => {

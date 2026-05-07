@@ -8,7 +8,7 @@ export const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-white/80 backdrop-blur-sm shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_1px_2px_rgba(30,27,75,0.04),0_8px_24px_-16px_rgba(30,27,75,0.12)]",
+      "rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[color:var(--color-card)] backdrop-blur-sm shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_1px_2px_rgba(30,27,75,0.04),0_8px_24px_-16px_rgba(30,27,75,0.12)]",
       className
     )}
     {...props}

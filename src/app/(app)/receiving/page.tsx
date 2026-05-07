@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -59,29 +60,35 @@ export default function ReceivingPage() {
         subtitle={`${receivingQueue.length} on the dock · MAIN, KAN, WS`}
       />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Inbound"
-          title="The dock — at a glance"
-          description="Scan-and-receive against POs across all outlets. Partial receives, putaway, and over/short reconciliation are first-class."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <ScanBarcode className="size-3.5" /> Pair scanner
-              </Button>
-              <Button variant="primary" size="sm">
-                <ScanLine className="size-3.5" /> Start blind receive
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="receiving"
+          collapsedLabel="The dock — at a glance"
+          collapsedHint={`${inProgress.length} in progress · ${awaiting.length} awaiting · ${issues.length} issues`}
+        >
+          <PageHeader
+            eyebrow="Inbound"
+            title="The dock — at a glance"
+            description="Scan-and-receive against POs across all outlets. Partial receives, putaway, and over/short reconciliation are first-class."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <ScanBarcode className="size-3.5" /> Pair scanner
+                </Button>
+                <Button variant="primary" size="sm">
+                  <ScanLine className="size-3.5" /> Start blind receive
+                </Button>
+              </>
+            }
+          />
 
-        {/* Summary tiles */}
-        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <SummaryTile icon={<PackageOpen className="size-4" />} label="In progress" value={inProgress.length} hint="being received now" tone="lavender" />
-          <SummaryTile icon={<Clock className="size-4" />} label="Awaiting" value={awaiting.length} hint="ready when you are" />
-          <SummaryTile icon={<AlertTriangle className="size-4" />} label="Issues" value={issues.length} hint="blocked or over/short" tone={issues.length ? "warning" : "neutral"} />
-          <SummaryTile icon={<CheckCheck className="size-4" />} label="Today's receives" value={11} hint="lines logged so far" tone="success" />
-        </div>
+          {/* Summary tiles */}
+          <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <SummaryTile icon={<PackageOpen className="size-4" />} label="In progress" value={inProgress.length} hint="being received now" tone="lavender" />
+            <SummaryTile icon={<Clock className="size-4" />} label="Awaiting" value={awaiting.length} hint="ready when you are" />
+            <SummaryTile icon={<AlertTriangle className="size-4" />} label="Issues" value={issues.length} hint="blocked or over/short" tone={issues.length ? "warning" : "neutral"} />
+            <SummaryTile icon={<CheckCheck className="size-4" />} label="Today's receives" value={11} hint="lines logged so far" tone="success" />
+          </div>
+        </CollapsibleOverview>
 
         <div className="grid grid-cols-12 gap-6">
           {/* Queue */}
@@ -94,7 +101,7 @@ export default function ReceivingPage() {
                 <Card key={r.id} className="overflow-hidden">
                   <div className={cn("h-1 w-full bg-gradient-to-r", cfg.accent)} />
                   <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
-                    <div className="grid size-12 shrink-0 place-items-center rounded-[var(--radius-md)] bg-white shadow-sm border border-[var(--color-border)]">
+                    <div className="grid size-12 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[color:var(--color-card-strong)] shadow-sm border border-[var(--color-border)]">
                       <Icon className={cn(
                         "size-5",
                         r.status === "in-progress" ? "text-lavender-600" :
@@ -226,10 +233,10 @@ function SummaryTile({
   tone?: "lavender" | "success" | "warning" | "neutral";
 }) {
   const tones = {
-    lavender: "from-lavender-100/60 to-transparent border-lavender-200",
-    success: "from-success-50 to-transparent border-success-500/20",
-    warning: "from-warning-50 to-transparent border-warning-500/20",
-    neutral: "from-ink-100/60 to-transparent border-[var(--color-border)]",
+    lavender: "from-lavender-500/22 via-lavender-500/8 to-lavender-500/[0.04] border-lavender-300/40",
+    success: "from-success-500/25 via-success-500/8 to-success-500/[0.04] border-success-500/40",
+    warning: "from-warning-500/30 via-warning-500/10 to-warning-500/[0.04] border-warning-500/45",
+    neutral: "from-lavender-500/15 via-lavender-500/6 to-lavender-500/[0.02] border-lavender-500/25",
   };
   const iconColor = {
     lavender: "text-lavender-600",
@@ -238,8 +245,8 @@ function SummaryTile({
     neutral: "text-ink-500",
   }[tone];
   return (
-    <div className={cn("rounded-[var(--radius-lg)] border bg-gradient-to-br p-4", tones[tone])}>
-      <div className={cn("inline-flex size-7 items-center justify-center rounded-md bg-white shadow-sm", iconColor)}>
+    <div className={cn("rounded-[var(--radius-lg)] border bg-[color:var(--color-card)] bg-gradient-to-br p-4", tones[tone])}>
+      <div className={cn("inline-flex size-7 items-center justify-center rounded-md bg-[color:var(--color-card-strong)] shadow-sm", iconColor)}>
         {icon}
       </div>
       <div className="mt-3 font-display text-[1.8rem] leading-none text-ink-900">
@@ -287,7 +294,7 @@ function FlowStep({
             ? "bg-success-500 border-success-500 text-white"
             : active
             ? "bg-lavender-500 border-lavender-500 text-white shadow-[0_0_0_4px_rgba(157,123,255,0.18)]"
-            : "border-[var(--color-border)] bg-white text-ink-400"
+            : "border-[var(--color-border)] bg-[color:var(--color-card-strong)] text-ink-400"
         )}
       >
         {done ? <CheckCheck className="size-3" /> : step}

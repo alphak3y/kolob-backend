@@ -5,12 +5,15 @@ import {
   Grid3X3,
   LayoutList,
   Plus,
+  RefreshCcw,
   Search,
+  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { Topbar } from "@/components/shell/topbar";
 import { PageHeader } from "@/components/shell/page-header";
+import { CollapsibleOverview } from "@/components/shell/collapsible-overview";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,29 +48,35 @@ export default function CatalogPage() {
         subtitle={`${formatNumber(totalProducts)} products · ${formatNumber(synced.length)} synced with Lightspeed`}
       />
       <main className="flex-1 px-8 py-8">
-        <PageHeader
-          eyebrow="Inventory"
-          title="Your shop, sorted"
-          description="Bikes, parts, accessories, and apparel. Variants, supply pricing, vendor links, and sync status — together."
-          actions={
-            <>
-              <Button variant="secondary" size="sm">
-                <Filter className="size-3.5" /> Saved view
-              </Button>
-              <Button variant="primary" size="sm">
-                <Plus className="size-3.5" /> Add product
-              </Button>
-            </>
-          }
-        />
+        <CollapsibleOverview
+          storageKey="catalog"
+          collapsedLabel="Your shop, sorted"
+          collapsedHint={`${formatNumber(skuCount)} SKUs · ${lowStock.length} low · ${synced.length}/${totalProducts} synced`}
+        >
+          <PageHeader
+            eyebrow="Inventory"
+            title="Your shop, sorted"
+            description="Bikes, parts, accessories, and apparel. Variants, supply pricing, vendor links, and sync status — together."
+            actions={
+              <>
+                <Button variant="secondary" size="sm">
+                  <Filter className="size-3.5" /> Saved view
+                </Button>
+                <Button variant="primary" size="sm">
+                  <Plus className="size-3.5" /> Add product
+                </Button>
+              </>
+            }
+          />
 
-        {/* KPI strip */}
-        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <KpiTile label="Total SKUs" value={formatNumber(skuCount)} hint="across 6 categories" />
-          <KpiTile label="Below reorder point" value={String(lowStock.length)} hint="needs attention" tone="warning" />
-          <KpiTile label="Lightspeed-linked" value={`${synced.length} / ${totalProducts}`} hint="auto-synced 15m" tone="lavender" />
-          <KpiTile label="Inventory value" value={formatCurrency(catalog.reduce((s, p) => s + p.unitCostCents * p.onHand, 0))} hint="at supply cost" />
-        </div>
+          {/* KPI strip */}
+          <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <KpiTile label="Total SKUs" value={formatNumber(skuCount)} hint="across 6 categories" />
+            <KpiTile label="Below reorder point" value={String(lowStock.length)} hint="needs attention" tone="warning" />
+            <KpiTile label="Lightspeed-linked" value={`${synced.length} / ${totalProducts}`} hint="auto-synced 15m" tone="lavender" />
+            <KpiTile label="Inventory value" value={formatCurrency(catalog.reduce((s, p) => s + p.unitCostCents * p.onHand, 0))} hint="at supply cost" />
+          </div>
+        </CollapsibleOverview>
 
         {/* Toolbar */}
         <Card className="mb-4 p-3">
@@ -80,12 +89,13 @@ export default function CatalogPage() {
                 <TabsTrigger value="tires">Tires</TabsTrigger>
                 <TabsTrigger value="apparel">Apparel</TabsTrigger>
                 <TabsTrigger value="workshop">Workshop</TabsTrigger>
+                <TabsTrigger value="service">Service</TabsTrigger>
               </TabsList>
             </Tabs>
             <div className="ml-auto flex items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-ink-300" />
-                <Input className="w-64 pl-9" placeholder="Search by SKU, name, brand…" />
+                <Input className="w-72 pl-9" placeholder="Try ‘deo chain’, ‘12spd’, ‘gp5k’…" />
               </div>
               <div className="flex items-center rounded-[var(--radius-md)] border border-[var(--color-border)] p-0.5">
                 <button className="grid size-7 place-items-center rounded text-ink-400 hover:text-ink-700">
@@ -96,6 +106,32 @@ export default function CatalogPage() {
                 </button>
               </div>
             </div>
+          </div>
+          {/* Synonym hints */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-400 mr-1">
+              Try
+            </span>
+            {[
+              "12spd cassette",
+              "xtr chain",
+              "gp5k 700×28",
+              "deo chain",
+              "axs derailleur",
+              "trail helmet",
+              "tune-up",
+              "flat fix",
+            ].map((s) => (
+              <button
+                key={s}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[color:var(--color-card-strong)] px-2 py-0.5 font-mono text-[10px] text-ink-500 transition-colors hover:border-lavender-300/40 hover:bg-lavender-500/15 hover:text-lavender-700"
+              >
+                {s}
+              </button>
+            ))}
+            <Badge variant="lavender" className="ml-1">
+              <Sparkles className="size-2.5" /> Aliases
+            </Badge>
           </div>
         </Card>
 
@@ -117,8 +153,9 @@ export default function CatalogPage() {
               </TableHeader>
               <TableBody>
                 {catalog.map((p) => {
+                  const isVirtual = p.isService || (p.onHand === 0 && p.reorderPoint === 0);
                   const available = p.onHand - p.reserved;
-                  const low = p.onHand <= p.reorderPoint;
+                  const low = !isVirtual && p.reorderPoint > 0 && p.onHand <= p.reorderPoint;
                   const margin = p.retailCents
                     ? Math.round(((p.retailCents - p.unitCostCents) / p.retailCents) * 100)
                     : 0;
@@ -126,7 +163,7 @@ export default function CatalogPage() {
                     .map((id) => vendors.find((v) => v.id === id)?.shortCode)
                     .filter(Boolean) as string[];
                   return (
-                    <TableRow key={p.id}>
+                    <TableRow key={p.id} className="group">
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div
@@ -168,25 +205,49 @@ export default function CatalogPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <span
-                          className={cn(
-                            "tabular-nums font-medium",
-                            low ? "text-warning-700" : "text-ink-800"
-                          )}
-                        >
-                          {p.onHand}
-                        </span>
-                        {low && (
-                          <div className="text-[10px] text-warning-700">
-                            ≤ reorder ({p.reorderPoint})
+                        {isVirtual ? (
+                          <span className="text-ink-400" title="Service / virtual SKU — not stocked">—</span>
+                        ) : (
+                          <div className="group/cell relative inline-flex flex-col items-end">
+                            <span
+                              className={cn(
+                                "tabular-nums font-medium",
+                                low ? "text-warning-700" : "text-ink-800"
+                              )}
+                            >
+                              {p.onHand}
+                            </span>
+                            {low && (
+                              <div className="text-[10px] tabular-nums text-warning-700/70">
+                                min {p.reorderPoint}
+                              </div>
+                            )}
+                            {/* Inline quick actions revealed on row hover */}
+                            <div className={cn(
+                              "absolute right-0 top-1/2 -translate-y-1/2 hidden lg:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity",
+                              low ? "translate-x-[-100%] mr-2" : "translate-x-[-100%] mr-2"
+                            )}>
+                              <button className="rounded border border-[var(--color-border)] bg-[color:var(--color-card-strong)] px-1.5 py-0.5 font-mono text-[10px] text-ink-600 hover:border-lavender-300 hover:text-lavender-700">
+                                +5
+                              </button>
+                              <button className="rounded border border-[var(--color-border)] bg-[color:var(--color-card-strong)] px-1.5 py-0.5 font-mono text-[10px] text-ink-600 hover:border-lavender-300 hover:text-lavender-700">
+                                +10
+                              </button>
+                              {low && (
+                                <button className="rounded bg-warning-500/20 border border-warning-500/40 px-1.5 py-0.5 text-[10px] font-medium text-warning-700 hover:bg-warning-500/30 inline-flex items-center gap-1">
+                                  <RefreshCcw className="size-2.5" />
+                                  Reorder
+                                </button>
+                              )}
+                            </div>
                           </div>
                         )}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-ink-500">
-                        {p.reserved || "—"}
+                        {isVirtual ? "—" : p.reserved || "—"}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-ink-700">
-                        {available}
+                        {isVirtual ? "—" : available}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-ink-600">
                         {formatCurrency(p.unitCostCents)}
@@ -245,12 +306,12 @@ function KpiTile({
 }) {
   const accent =
     tone === "warning"
-      ? "from-warning-500/15 to-transparent border-warning-500/20"
+      ? "from-warning-500/30 via-warning-500/10 to-warning-500/[0.04] border-warning-500/45"
       : tone === "lavender"
-      ? "from-lavender-100/60 to-transparent border-lavender-200"
-      : "from-ink-100/40 to-transparent border-[var(--color-border)]";
+      ? "from-lavender-500/22 via-lavender-500/8 to-lavender-500/[0.04] border-lavender-300/40"
+      : "from-lavender-500/15 via-lavender-500/6 to-lavender-500/[0.02] border-lavender-500/25";
   return (
-    <div className={cn("rounded-[var(--radius-lg)] border bg-gradient-to-br p-4", accent)}>
+    <div className={cn("rounded-[var(--radius-lg)] border bg-[color:var(--color-card)] bg-gradient-to-br p-4", accent)}>
       <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-400">
         {label}
       </div>
