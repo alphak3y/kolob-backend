@@ -108,7 +108,72 @@ export default function PurchaseOrdersPage() {
           </div>
 
           <CardContent className="p-0">
-            <Table>
+            {/* Mobile card list */}
+            <ul className="divide-y divide-[var(--color-border)] md:hidden">
+              {purchaseOrders.map((po) => {
+                const vendor = vendors.find((v) => v.id === po.vendorId);
+                const location = locations.find((l) => l.id === po.locationId);
+                const expectedQty = po.lines.reduce((s, l) => s + l.expectedQty, 0);
+                const receivedQty = po.lines.reduce((s, l) => s + l.receivedQty, 0);
+                const fillPct = expectedQty ? Math.round((receivedQty / expectedQty) * 100) : 0;
+                return (
+                  <li key={po.id}>
+                    <Link
+                      href={`/purchase-orders/${po.id}`}
+                      className="flex flex-col gap-2 p-4 transition-colors hover:bg-lavender-500/[0.04] active:bg-lavender-500/[0.08]"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[12px] font-medium text-lavender-700">
+                          {po.number}
+                        </span>
+                        <POStatusBadge status={po.status} />
+                        {po.priority !== "standard" && (
+                          <Badge variant={po.priority === "rush" ? "danger" : "warning"} className="capitalize">
+                            {po.priority}
+                          </Badge>
+                        )}
+                        <span className="ml-auto font-medium tabular-nums text-ink-800">
+                          {formatCurrency(po.totalCents)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <div className="grid size-8 shrink-0 place-items-center rounded-md bg-gradient-to-br from-lavender-100 to-periwinkle-200 text-[10px] font-semibold text-lavender-700">
+                          {vendor?.shortCode.slice(0, 2)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-ink-800">{vendor?.name}</div>
+                          <div className="truncate text-[11px] text-ink-400">
+                            {location?.shortCode} · {location?.city} · expected {formatDate(po.expectedAt, { month: "short", day: "numeric" })}
+                          </div>
+                        </div>
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-100 text-[10px] font-semibold text-ink-700">
+                          {po.buyer.initials}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] tabular-nums text-ink-500">
+                          {fillPct}% filled · {po.lines.length} line{po.lines.length === 1 ? "" : "s"}
+                        </span>
+                        <span className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-lavender-500/25 ring-1 ring-inset ring-lavender-500/20">
+                          <span
+                            className={cn(
+                              "block h-full rounded-full",
+                              fillPct === 100
+                                ? "bg-success-500"
+                                : "bg-gradient-to-r from-lavender-400 to-lavender-600"
+                            )}
+                            style={{ width: `${fillPct}%` }}
+                          />
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Desktop / tablet table */}
+            <Table className="hidden md:table">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-32">PO</TableHead>

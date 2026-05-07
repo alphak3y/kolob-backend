@@ -76,15 +76,85 @@ function StaticLanes({
   mechanicById: Map<string, Mechanic>;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <>
+      {/* Desktop / tablet — 3 lanes side-by-side */}
+      <div className="hidden grid-cols-1 gap-6 md:grid lg:grid-cols-3">
+        {LANES.map((lane) => (
+          <LaneShell
+            key={lane.key}
+            title={lane.title}
+            tone={lane.tone}
+            count={ticketsByStatus[lane.key].length}
+            icon={<lane.Icon className="size-4" />}
+            collapsedHint={lane.collapsedHint}
+          >
+            {ticketsByStatus[lane.key].length === 0 ? (
+              <EmptyLane label={emptyLabel(lane.key)} />
+            ) : (
+              ticketsByStatus[lane.key].map((t) => (
+                <TicketCard
+                  key={t.id}
+                  ticket={t}
+                  mechanic={t.mechanicId ? mechanicById.get(t.mechanicId) ?? null : null}
+                  dimmed={lane.key === "done"}
+                />
+              ))
+            )}
+          </LaneShell>
+        ))}
+      </div>
+      {/* Mobile — single lane stack with all tickets grouped */}
+      <MobileLanes ticketsByStatus={ticketsByStatus} mechanicById={mechanicById} />
+    </>
+  );
+}
+
+function MobileLanes({
+  ticketsByStatus,
+  mechanicById,
+  laneRefs,
+}: {
+  ticketsByStatus: Record<TicketStatus, WorkshopTicket[]>;
+  mechanicById: Map<string, Mechanic>;
+  laneRefs?: Partial<Record<TicketStatus, (el: HTMLElement | null) => void>>;
+}) {
+  const [active, setActive] = React.useState<TicketStatus>("working");
+  return (
+    <div className="md:hidden">
+      <div className="mb-3 flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[color:var(--color-card)] p-1">
+        {LANES.map((lane) => {
+          const count = ticketsByStatus[lane.key].length;
+          const isActive = active === lane.key;
+          const Icon = lane.Icon;
+          return (
+            <button
+              key={lane.key}
+              onClick={() => setActive(lane.key)}
+              className={cn(
+                "flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] font-medium transition-colors",
+                isActive
+                  ? lane.tone === "lavender"
+                    ? "bg-lavender-500/20 text-lavender-700"
+                    : lane.tone === "warning"
+                    ? "bg-warning-500/20 text-warning-700"
+                    : "bg-success-500/20 text-success-700"
+                  : "text-ink-500 hover:text-ink-800"
+              )}
+            >
+              <Icon className="size-3" />
+              <span className="truncate">{lane.title}</span>
+              <span className="rounded-full bg-[color:var(--color-card-strong)] px-1.5 py-0.5 text-[10px] tabular-nums">
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
       {LANES.map((lane) => (
-        <LaneShell
+        <div
           key={lane.key}
-          title={lane.title}
-          tone={lane.tone}
-          count={ticketsByStatus[lane.key].length}
-          icon={<lane.Icon className="size-4" />}
-          collapsedHint={lane.collapsedHint}
+          ref={laneRefs?.[lane.key]}
+          className={cn("space-y-3", active !== lane.key && "hidden")}
         >
           {ticketsByStatus[lane.key].length === 0 ? (
             <EmptyLane label={emptyLabel(lane.key)} />
@@ -98,7 +168,7 @@ function StaticLanes({
               />
             ))
           )}
-        </LaneShell>
+        </div>
       ))}
     </div>
   );
@@ -138,48 +208,53 @@ function InteractiveBoard({
     : null;
 
   return (
-    <DndContext
-      id="workshop-board"
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-    >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {LANES.map((lane) => (
-          <DroppableLane
-            key={lane.key}
-            id={lane.key}
-            title={lane.title}
-            tone={lane.tone}
-            count={ticketsByStatus[lane.key].length}
-            icon={<lane.Icon className="size-4" />}
-            collapsedHint={lane.collapsedHint}
-          >
-            {ticketsByStatus[lane.key].length === 0 ? (
-              <EmptyLane label={emptyLabel(lane.key)} />
-            ) : (
-              ticketsByStatus[lane.key].map((t) => (
-                <DraggableTicket
-                  key={t.id}
-                  ticket={t}
-                  mechanic={t.mechanicId ? mechanicById.get(t.mechanicId) ?? null : null}
-                  dimmed={lane.key === "done"}
-                  hidden={activeId === t.id}
-                />
-              ))
-            )}
-          </DroppableLane>
-        ))}
-      </div>
-      <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
-        {activeTicket ? (
-          <div className="rotate-[-1.5deg] cursor-grabbing">
-            <TicketCard ticket={activeTicket} mechanic={activeMechanic} />
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+    <>
+      <DndContext
+        id="workshop-board"
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
+        {/* Desktop / tablet — DnD lanes */}
+        <div className="hidden grid-cols-1 gap-6 md:grid lg:grid-cols-3">
+          {LANES.map((lane) => (
+            <DroppableLane
+              key={lane.key}
+              id={lane.key}
+              title={lane.title}
+              tone={lane.tone}
+              count={ticketsByStatus[lane.key].length}
+              icon={<lane.Icon className="size-4" />}
+              collapsedHint={lane.collapsedHint}
+            >
+              {ticketsByStatus[lane.key].length === 0 ? (
+                <EmptyLane label={emptyLabel(lane.key)} />
+              ) : (
+                ticketsByStatus[lane.key].map((t) => (
+                  <DraggableTicket
+                    key={t.id}
+                    ticket={t}
+                    mechanic={t.mechanicId ? mechanicById.get(t.mechanicId) ?? null : null}
+                    dimmed={lane.key === "done"}
+                    hidden={activeId === t.id}
+                  />
+                ))
+              )}
+            </DroppableLane>
+          ))}
+        </div>
+        <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
+          {activeTicket ? (
+            <div className="rotate-[-1.5deg] cursor-grabbing">
+              <TicketCard ticket={activeTicket} mechanic={activeMechanic} />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+      {/* Mobile — tabbed lanes (no DnD) */}
+      <MobileLanes ticketsByStatus={ticketsByStatus} mechanicById={mechanicById} />
+    </>
   );
 }
 

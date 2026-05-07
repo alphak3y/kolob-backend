@@ -137,7 +137,84 @@ export default function CatalogPage() {
 
         <Card>
           <CardContent className="p-0">
-            <Table>
+            {/* Mobile card list */}
+            <ul className="divide-y divide-[var(--color-border)] md:hidden">
+              {catalog.map((p) => {
+                const isVirtual = p.isService || (p.onHand === 0 && p.reorderPoint === 0);
+                const low = !isVirtual && p.reorderPoint > 0 && p.onHand <= p.reorderPoint;
+                const margin = p.retailCents
+                  ? Math.round(((p.retailCents - p.unitCostCents) / p.retailCents) * 100)
+                  : 0;
+                return (
+                  <li key={p.id} className="flex items-start gap-3 p-4">
+                    <div
+                      className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)] text-white"
+                      style={{
+                        background: `linear-gradient(135deg, ${p.imagePalette[0]} 0%, ${p.imagePalette[1]} 100%)`,
+                      }}
+                      aria-hidden
+                    >
+                      <Boxes className="size-4 opacity-90" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-sm font-medium text-ink-800">
+                              {p.name}
+                            </span>
+                            {p.externalSource === "lightspeed" && (
+                              <span className="size-1.5 shrink-0 rounded-full bg-lavender-500" title="Lightspeed-linked" />
+                            )}
+                          </div>
+                          <div className="truncate text-[11px] text-ink-400">
+                            {p.brand} · {p.category}
+                            {p.variant && <> · {p.variant}</>}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-sm font-medium tabular-nums text-ink-800">
+                            {formatCurrency(p.retailCents)}
+                          </div>
+                          <div className="text-[10px] tabular-nums text-ink-400">
+                            {margin}% margin
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex items-center gap-3 text-[11px]">
+                        {isVirtual ? (
+                          <Badge variant="lavender" className="text-[10px]">Service</Badge>
+                        ) : (
+                          <>
+                            <span className={cn("tabular-nums", low ? "text-warning-700" : "text-ink-700")}>
+                              {p.onHand} on hand
+                            </span>
+                            {low && (
+                              <span className="text-warning-700/70 tabular-nums">
+                                · min {p.reorderPoint}
+                              </span>
+                            )}
+                            <span className="ml-auto inline-flex items-center gap-1 text-ink-500">
+                              {p.trend > 0.05 ? (
+                                <TrendingUp className="size-3 text-success-500" />
+                              ) : p.trend < -0.05 ? (
+                                <TrendingDown className="size-3 text-danger-500" />
+                              ) : (
+                                <span className="size-3 inline-block rounded-full border border-ink-200" />
+                              )}
+                              <span className="tabular-nums">{(p.trend * 100).toFixed(0)}%</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Desktop / tablet table */}
+            <Table className="hidden md:table">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-72">Product</TableHead>
