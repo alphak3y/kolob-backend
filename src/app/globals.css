@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Kolob brand palette ─────────────────────────────────── */
+  --color-lavender-50:  #F4F1FF;
+  --color-lavender-100: #E8E0FF;
+  --color-lavender-200: #D4C5FF;
+  --color-lavender-300: #BAA2FF;
+  --color-lavender-400: #A488FF;
+  --color-lavender-500: #9D7BFF; /* hero / primary */
+  --color-lavender-600: #8460EE;
+  --color-lavender-700: #6B48D1;
+  --color-lavender-800: #5538A8;
+  --color-lavender-900: #3D277A;
+
+  --color-periwinkle-50:  #F4F6FF;
+  --color-periwinkle-100: #E7ECFF;
+  --color-periwinkle-200: #D4DCFF;
+  --color-periwinkle-300: #C7D2FE; /* soft accent */
+  --color-periwinkle-400: #A8B5F2;
+  --color-periwinkle-500: #8896E0;
+
+  --color-ink-50:  #F8F9FF;
+  --color-ink-100: #EEF0FB;
+  --color-ink-200: #D6DAEC;
+  --color-ink-300: #ABB1CF;
+  --color-ink-400: #6E73A0;
+  --color-ink-500: #494E7E;
+  --color-ink-600: #2F3464;
+  --color-ink-700: #232856;
+  --color-ink-800: #1E1B4B; /* deep ink — body / focus */
+  --color-ink-900: #0F0E2A;
+
+  /* Surfaces */
+  --color-surface-0: #FFFFFF;
+  --color-surface-1: #FAFBFF;
+  --color-surface-2: #F4F6FF;
+  --color-surface-3: #ECEEFB;
+
+  /* Semantic */
+  --color-success-50:  #ECFDF5;
+  --color-success-500: #10B981;
+  --color-success-700: #047857;
+  --color-warning-50:  #FFFBEB;
+  --color-warning-500: #F59E0B;
+  --color-warning-700: #B45309;
+  --color-danger-50:   #FEF2F2;
+  --color-danger-500:  #EF4444;
+  --color-danger-700:  #B91C1C;
+
+  /* Tokenized roles */
+  --color-background: var(--color-surface-1);
+  --color-foreground: var(--color-ink-800);
+  --color-muted: var(--color-ink-400);
+  --color-border: #E4E7F4;
+  --color-ring: var(--color-lavender-500);
+
+  /* Fonts */
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion */
+  --ease-out-celestial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+}
+
+/* ── Base ────────────────────────────────────────────────── */
+html, body { height: 100%; }
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-lavender-500) 35%, transparent);
+  color: var(--color-ink-900);
+}
+
+/* Scrollbar polish */
+* { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-ink-200);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--color-ink-300); background-clip: padding-box; border: 2px solid transparent; }
+
+/* ── Decorative utilities ────────────────────────────────── */
+@layer utilities {
+  .bg-twilight {
+    background-image:
+      radial-gradient(1200px 600px at 110% -10%, color-mix(in oklab, var(--color-lavender-500) 24%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, color-mix(in oklab, var(--color-periwinkle-300) 50%, transparent), transparent 55%),
+      linear-gradient(180deg, var(--color-surface-1) 0%, var(--color-surface-0) 100%);
+  }
+  .bg-celestial {
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-lavender-500) 26%, transparent), transparent 70%),
+      linear-gradient(135deg, var(--color-ink-800) 0%, var(--color-ink-900) 100%);
+  }
+  .text-balance { text-wrap: balance; }
+  .glass {
+    background: color-mix(in oklab, white 70%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    -webkit-backdrop-filter: saturate(140%) blur(10px);
+  }
+  .ring-focus {
+    outline: 2px solid color-mix(in oklab, var(--color-lavender-500) 70%, transparent);
+    outline-offset: 2px;
+  }
+  .grid-stars {
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 60% 25%, rgba(255,255,255,.6) 50%, transparent 51%);
+    background-size: 100% 100%;
+  }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
